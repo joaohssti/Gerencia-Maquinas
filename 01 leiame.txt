@@ -1,0 +1,77 @@
+##############################################################################################################################
+##############################################################################################################################
+##############################################################################################################################
+
+        por João Henrique
+
+##############################################################################################################################
+##############################################################################################################################                                                                                                                                                                                                                                                                                                              por João Henrique
+##############################################################################################################################
+
+Estes programas tem como objetivo facilitar o controle dos computadores no domínio.
+O sistema possui 4 componentes sendo estes:
+
+1 - arquivo .ps1 script powershell
+    coleta informações do computador e salva em uma pasta no servidor, aplicado por GPO
+2 - arquivos de log .json
+    os arquivos de log são salvos no servidor e são passados para uma planilha pelo programa .py
+3 - arquivo de update .py
+    o programa python lê todos os logs na pasta de logs e os insere em uma planilha
+4 - a planilha .xlsx
+    contém todos os dados coletados
+
+Explicações mais detalhadas de cada componente:
+
+1 - create_log.ps1
+    1.1 - como mudar
+        1.1.1 - altere os caminho para salvamento de arquivos para adaptar ao seu ambiente, mudando a variável $logDirectory
+        1.1.2 - caso queira adicionar ou remover dados coletados, adicione mais uma variável dentro da função Get-ComputerInfo
+        ex: 
+        $computerInfo.NovaInfo = "comando para conseguir NovaInfo"
+        1.1.3 - após alterar confira se o arquivo .json gerado possui estrutura correta para evitar conflitos na geração da planilha
+    1.2 - GPO
+        1.2.1 - configure a GPO para executar o arquivo "02 Create_log.ps1"
+        1.2.2 - recomendo habilitar a opção esperar pela rede para iniciar
+    
+2 - 00-00-00-00-00-00.json
+    2.1 - os arquivos json podem ter a estrutura semelhante a abaixo sendo um item ou uma lista
+    {
+    "dado":  "exemplo",
+    "dado_lista":  [
+                    "exemplo 1",
+                    "exemplo 2"
+                ]
+    }
+
+3 - Update.py
+    3.1 - para a criação da planilha este dever ser executado em um computador com acesso a pasta dos logs
+    3.2 - o computador deve ter python instalado e as bibliotecas openpyxl e pandas
+    3.2 - para alterar caminho da pasta de logs e arquivo de destino, mude as variáveis "input_folder" e "output_file"
+    3.3 - este programa é dinâmico quanto a quantidade de colunas a serem geradas, então em teoria não deve precisar de mais alterações
+
+4 - RELATORIO.xlsx
+    4.1 - esta planilha conterá os dados registrados nos arquivos .json
+    4.2 - é possível mudar as colunas de lugar.
+    4.3 - mudar o nome das colunas(mesmo maíusculas e minúsculas) fará com que o update.py crie uma nova coluna, então não renomeie as colunas
+    4.4 - caso queira excluir linhas, novos itens serão sempre adicionados ao final, então talvez queira ordenar os dados ou não deixar linhas vazias
+
+
+##############################################################################################################################
+##############################################################################################################################
+##############################################################################################################################
+
+Para testar pela primeira vez corriga os caminhos no final de 02 e 03,
+rode o 02, e então o 03, você deve ter um log e uma planilha com informações do seu computador
+na pasta 00 Testing, para funcionamento no domínio, todos os computadores devem ter a pasta
+de logs acessível.
+
+##############################################################################################################################
+##############################################################################################################################
+##############################################################################################################################
+
+Algumas observações:
+
+Ainda é necessário corrigir alguns bugs nos registros de alterações dos monitores da planilha
+A coleta de informação dos monitores ainda falha para algumas máquinas
+O tempo de inicialização geralmente nao é preciso, pois muitos usuários não desligam o computador
+ou deixam apenas suspenso
